@@ -11,7 +11,7 @@
   Hermes Jina plugs [Jina Reader](https://jina.ai/reader/) into the `web_extract` and `web_search` tools Hermes already has.
   Pages come back as clean Markdown. Reading works without an account; search needs a free key.
 
-  <sub>POWERED BY <a href="https://github.com/NousResearch/hermes-agent">HERMES AGENT</a> &nbsp;·&nbsp; COMMUNITY PLUGIN &nbsp;·&nbsp; VERSION 0.1.0</sub>
+  <sub>POWERED BY <a href="https://github.com/NousResearch/hermes-agent">HERMES AGENT</a> &nbsp;·&nbsp; COMMUNITY PLUGIN &nbsp;·&nbsp; VERSION 0.1.1</sub>
 
   <br /><br />
 
@@ -23,7 +23,7 @@
 
 ## Powered by Hermes
 
-Hermes Jina is a community-built web backend for [Hermes Agent](https://github.com/NousResearch/hermes-agent). It adds no tools of its own. It registers a provider named `jina` through Hermes's web provider API, so the agent keeps calling `web_extract` and `web_search` exactly as before, and Hermes routes those calls to Jina when you choose it.
+Hermes Jina is a community-built web backend for [Hermes Agent](https://github.com/NousResearch/hermes-agent). It adds no tools of its own. It registers a provider named `jina` with the Hermes Python SDK, so the agent keeps calling `web_extract` and `web_search` exactly as before, and Hermes routes those calls to Jina when you choose it.
 
 It works in the CLI, Hermes Desktop, the messaging gateway, cron jobs and subagents: anywhere the web tools run.
 
@@ -54,7 +54,7 @@ hermes plugins install Adolanium/hermes-jina
 
 The installer asks for `JINA_API_KEY`. Leave it empty if you only want reading.
 
-Hermes Jina needs Hermes Agent 0.21.6 or later.
+Hermes Jina needs Hermes Agent 1.1.0 or later.
 
 ### Choose it
 
@@ -85,10 +85,10 @@ HERMES_SOURCE=/path/to/hermes-agent bash scripts/test.sh
 Check the plugin the same way the catalog does:
 
 ```sh
-hermes plugins validate . --install-deps
+hermes plugins validate . --install-deps --require-sdk
 ```
 
-CI runs both on every push, against Hermes 0.21.6 and 0.22.2 on Python 3.11 and 3.13.
+CI runs both on every push, against Hermes 1.1.0 and 1.1.2.
 
 ## Privacy you can explain in one breath
 
@@ -104,8 +104,8 @@ Hermes web_extract / web_search  →  r.jina.ai / s.jina.ai (Jina AI)  →  the 
 
 | Hermes Agent | Python | Status |
 | --- | --- | --- |
-| 0.22.2 | 3.11, 3.13, 3.14 | Tested in CI and by hand |
-| 0.21.6 (minimum) | 3.11, 3.13 | Tested in CI |
+| 1.1.2 | 3.14 | Tested in CI |
+| 1.1.0 (minimum) | 3.14 | Tested in CI |
 
 The plugin depends only on `httpx`, which Hermes already ships.
 

@@ -1,7 +1,8 @@
 """Jina Reader backend for Hermes' web_search and web_extract tools."""
 
+from hermes_sdk import Plugin
 
-def register(ctx):
-    from .provider import JinaWebSearchProvider
+from .provider import JinaWebSearchProvider
 
-    ctx.register_web_search_provider(JinaWebSearchProvider())
+plugin = Plugin()
+plugin.provider(JinaWebSearchProvider)
