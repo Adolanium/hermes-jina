@@ -20,8 +20,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from agent.secret_scope import get_secret
-from agent.web_search_provider import WebSearchProvider
+from hermes_sdk import Services
+from hermes_sdk.providers import WebSearchProvider
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ _MESSAGE_MAX = 300
 
 _BASE_HEADERS = {
     "Accept": "application/json",
-    "User-Agent": "hermes-jina/0.1.0",
+    "User-Agent": "hermes-jina/0.1.1",
 }
 
 MISSING_SEARCH_KEY = (
@@ -50,10 +50,6 @@ MISSING_SEARCH_KEY = (
 
 class JinaError(Exception):
     """A failure whose message is safe to hand to the model."""
-
-
-def _api_key() -> str:
-    return (get_secret(KEY_ENV, "") or "").strip()
 
 
 def _headers(api_key: str, **extra: str) -> dict[str, str]:
@@ -148,6 +144,13 @@ def _document(url: str, data: Any) -> dict[str, Any]:
 class JinaWebSearchProvider(WebSearchProvider):
     """Jina Reader search + extract."""
 
+    def __init__(self, services: Services) -> None:
+        self._secrets = services.secrets
+
+    def _api_key(self) -> str:
+        # Read on every call, so a changed key applies at once.
+        return (self._secrets.get(KEY_ENV) or "").strip()
+
     @property
     def name(self) -> str:
         return "jina"
@@ -157,7 +160,7 @@ class JinaWebSearchProvider(WebSearchProvider):
         return "Jina Reader"
 
     def is_available(self) -> bool:
-        return bool(_api_key())
+        return bool(self._api_key())
 
     def supports_search(self) -> bool:
         return True
@@ -178,7 +181,7 @@ class JinaWebSearchProvider(WebSearchProvider):
         }
 
     def search(self, query: str, limit: int = 5) -> dict[str, Any]:
-        api_key = _api_key()
+        api_key = self._api_key()
         if not api_key:
             return {"success": False, "error": MISSING_SEARCH_KEY}
         limit = max(1, min(int(limit or 5), SEARCH_LIMIT_MAX))
@@ -210,7 +213,7 @@ class JinaWebSearchProvider(WebSearchProvider):
         ]}}
 
     async def extract(self, urls: list[str], **kwargs: Any) -> list[dict[str, Any]]:
-        api_key = _api_key()
+        api_key = self._api_key()
         keyed = bool(api_key)
         logger.info("Jina extract: %d URL(s)%s", len(urls), "" if keyed else " (keyless)")
         semaphore = asyncio.Semaphore(CONCURRENCY_KEYED if keyed else CONCURRENCY_KEYLESS)
